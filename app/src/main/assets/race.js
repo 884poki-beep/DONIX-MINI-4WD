@@ -28,7 +28,7 @@ function stopRace(){cancelAnimationFrame(raf);if(race)race.running=false;motorSt
 const imageCache=new Map();
 function carImage(src){if(!imageCache.has(src)){let i=new Image();i.src=src;if(imageCache.size>50)imageCache.clear();imageCache.set(src,i)}return imageCache.get(src)}
 function startRace(next=false){if(race?.running)return;audioInit();let me=getCar(),mode=data.mode;if(!next)gp=mode==='gp'?{index:0,points:{},names:{},base:data.course}:null;let tr=course(gp&&gp.index?((Number(gp.base)||0)+gp.index*4)%30:data.course);let others=data.cars.filter(c=>c.id!==me.id&&((mode==='series'||data.opponents==='series')?c.series===me.series:true));if(!isSoloMode(mode)&&!others.length){toast('対戦できる同シリーズのマシンがありません');gp=null;return}if(!next){window.gpCars=[me,...others.sort(()=>Math.random()-.5).slice(0,4)].map(c=>c.id)}let cs=isSoloMode(mode)?[me]:(gp?window.gpCars.map(id=>data.cars.find(c=>c.id===id)).filter(Boolean):[me,...others.sort(()=>Math.random()-.5).slice(0,4)]);race={tr,mode,laps:data.laps,lapReward:0,paidLaps:0,started:performance.now()+3400,last:0,time:0,running:true,phase:'count',lastCount:4,lastRank:1,lastTalk:0,racers:cs.map((c,i)=>({c,st:stats(c),d:-(Math.floor(i/2)*22)-1,speed:0,lane:raceLane(i,cs.length),finish:null,out:0,outCount:0,seed:Math.random()*10,lap:0,me:i===0})),results:null};race.background=canvas(W,H);drawTrack(race.background.getContext('2d'),tr);if(me.music&&data.settings.sound){try{entryAudio=new Audio(me.music);entryAudio.volume=.35;entryAudio.play().catch(()=>{})}catch(e){}}tab='race';raceScreen();window.scrollTo(0,0);speak(`${me.name}、エントリー。${tr.name}、まもなくスタート。`);raf=requestAnimationFrame(frame)}
-function raceScreen(){let r=race;if(!r){raceSetup();return}if(r.results){showResults();return}$('main').innerHTML=`<div class="row between raceHeading"><div><h2 style="margin:0">${esc(r.tr.name)}</h2><span class="muted">${r.mode==='solo'?'FREE RUN / POINTS':gp?'GP ROUND '+(gp.index+1)+'/3':'RACE LIVE'}</span></div><div class="row"><button id="raceFocus" onclick="toggleRaceFocus()">コース拡大</button><button onclick="quitRace()">中止</button></div></div><div class="panel racebox" id="liveRaceBox"><div class="row" style="gap:5px;flex-wrap:wrap;padding:4px"><button id="cameraMode" onclick="switchRaceCamera()">${r.follow?"全体表示":"追従カメラ"}</button><label style="flex:1;min-width:100px;margin:0">倍率 <span id="cameraZoomText">${Math.round((r.zoom||3)*100)}%</span><input id="cameraZoom" type="range" min="100" max="400" step="10" value="${(r.zoom||3)*100}" oninput="setRaceZoom(this.value)"></label><label style="margin:0"><input type="checkbox" ${r.numbers!==false?"checked":""} onchange="race.numbers=this.checked">番号</label></div><canvas id="track" class="racecanvas" width="480" height="600" style="touch-action:none"></canvas><div class="hud"><div><span class="muted">${r.mode==='solo'?'獲得ポイント':'順位'}</span><strong id="pos">${r.mode==='solo'?'0 P':'1/'+r.racers.length}</strong></div><div><span class="muted">タイム</span><strong id="time">0.00</strong></div><div><span class="muted">LAP</span><strong id="lap">1/${r.laps}</strong></div></div><div class="row between"><b id="speed" class="gold">0 km/h</b><span class="muted" id="raceMsg">スタート準備</span></div><div id="rankings"></div></div>`;if(r.focus){$('liveRaceBox').classList.add('raceFocus');$('raceFocus').textContent='順位を表示'}bindRacePinch($('track'));drawRace(r,performance.now())}
+function raceScreen(){let r=race;if(!r){raceSetup();return}if(r.results){showResults();return}$('main').innerHTML=`<div class="row between raceHeading"><div><h2 style="margin:0">${esc(r.tr.name)}</h2><span class="muted">${r.mode==='solo'?'FREE RUN / POINTS':gp?'GP ROUND '+(gp.index+1)+'/3':'RACE LIVE'}</span></div><div class="row"><button id="raceFocus" onclick="toggleRaceFocus()">コース拡大</button><button onclick="quitRace()">中止</button></div></div><div class="panel racebox" id="liveRaceBox"><div class="row" style="gap:5px;flex-wrap:wrap;padding:4px"><button id="cameraMode" onclick="switchRaceCamera()">${r.follow?"全体表示":"追従カメラ"}</button><label style="flex:1;min-width:100px;margin:0">倍率 <span id="cameraZoomText">${Math.round((r.zoom||3)*100)}%</span><input id="cameraZoom" type="range" min="100" max="400" step="10" value="${(r.zoom||3)*100}" oninput="setRaceZoom(this.value)"></label><label style="margin:0"><input type="checkbox" ${r.numbers===true?"checked":""} onchange="race.numbers=this.checked">番号</label></div><canvas id="track" class="racecanvas" width="480" height="600" style="touch-action:none"></canvas><div class="hud"><div><span class="muted">${r.mode==='solo'?'獲得ポイント':'順位'}</span><strong id="pos">${r.mode==='solo'?'0 P':'1/'+r.racers.length}</strong></div><div><span class="muted">タイム</span><strong id="time">0.00</strong></div><div><span class="muted">LAP</span><strong id="lap">1/${r.laps}</strong></div></div><div class="row between"><b id="speed" class="gold">0 km/h</b><span class="muted" id="raceMsg">スタート準備</span></div><div id="rankings"></div></div>`;if(r.focus){$('liveRaceBox').classList.add('raceFocus');$('raceFocus').textContent='順位を表示'}bindRacePinch($('track'));drawRace(r,performance.now())}
 function quitRace(){if(confirm(race?.mode==='solo'?'フリー走行を終了しますか？ 獲得済みポイントは保存されます。':'レースを中止しますか？')){stopRace();race=null;gp=null;raceSetup()}}
 function standings(r){return [...r.racers].sort((a,b)=>a.finish!==null&&b.finish!==null?a.finish-b.finish:a.finish!==null?-1:b.finish!==null?1:b.d-a.d)}
 function toggleRaceFocus(){if(!race?.running)return;race.focus=!race.focus;$('liveRaceBox').classList.toggle('raceFocus',race.focus);$('raceFocus').textContent=race.focus?'順位を表示':'コース拡大';window.scrollTo(0,0)}
@@ -61,31 +61,17 @@ function layoutRaceSprites(r,metrics){
 }
 function isSoloMode(mode){return mode==='time'||mode==='solo'}
 function creditSoloLaps(r,lap){const target=Math.max(0,Math.min(r.laps,Math.floor(lap))),delta=Math.max(0,target-(r.paidLaps||0));if(!delta)return 0;r.paidLaps=target;const amount=delta*50;r.lapReward=(r.lapReward||0)+amount;data.coins+=amount;save();beep(880,.10);return amount}
-function drawRunningParts(ctx,p,now){
- const m=p.m;if(data.settings.wheelFX===false||m.speed<1||m.finish!==null)return;
- const c=m.c,theta=p.angle+Math.PI/2,relative=p.rot-theta;
- const co=Math.abs(Math.cos(relative)),si=Math.abs(Math.sin(relative));
- const w=Math.min(26,p.w*co+p.h*si),h=Math.min(52,p.h*co+p.w*si);
- if(w<5||h<8)return;
- // Motion phase follows distance travelled, so acceleration and braking alter the animation.
- const phase=m.d*.32,rate=Math.min(1,m.speed/180);
- ctx.save();ctx.translate(p.x,p.y);ctx.rotate(theta);ctx.globalAlpha=.55+.35*rate;
- for(const sx of [-1,1])for(const sy of [-1,1]){
-  const x=sx*w*.40,y=sy*h*.27,tw=Math.max(2,w*.19),th=Math.max(4,h*.25);
-  ctx.save();ctx.translate(x,y);
-  ctx.beginPath();ctx.rect(-tw/2,-th/2,tw,th);ctx.clip();
-  ctx.fillStyle='#15191e';ctx.fillRect(-tw/2,-th/2,tw,th);
-  ctx.strokeStyle='#8b98a3';ctx.lineWidth=.55;
-  const step=Math.max(1.6,th/4),shift=((phase%step)+step)%step;
-  for(let j=-th/2-step;j<th/2+step;j+=step){ctx.beginPath();ctx.moveTo(-tw/2,j+shift);ctx.lineTo(tw/2,j+shift+.4);ctx.stroke()}
-  ctx.fillStyle='#d6e0e8';ctx.globalAlpha=.25;ctx.fillRect(-tw*.12,-th/2,tw*.24,th);ctx.restore();
- }
- // Small rotating metallic highlights on the front and rear roller locations.
- for(const sx of [-1,1])for(const sy of [-1,1]){
-  const x=sx*w*.47,y=sy*h*.43,rr=Math.max(1.2,Math.min(3,w*.10));
-  ctx.save();ctx.translate(x,y);ctx.rotate(phase*(sx===1?1:-1)*1.8);
-  ctx.beginPath();ctx.arc(0,0,rr,0,Math.PI*2);ctx.fillStyle='#8193a5';ctx.fill();ctx.strokeStyle='#dce6ef';ctx.lineWidth=.6;ctx.stroke();
-  ctx.strokeStyle='#334454';for(let k=0;k<3;k++){ctx.rotate(Math.PI*2/3);ctx.beginPath();ctx.moveTo(rr*.25,0);ctx.lineTo(rr*.88,0);ctx.stroke()}ctx.beginPath();ctx.arc(0,0,rr*.25,0,Math.PI*2);ctx.fillStyle='#e6eff5';ctx.fill();ctx.restore();
+function drawRunningParts(ctx,p,now,im){
+ const m=p.m;if(data.settings.wheelFX===false||m.speed<1||m.finish!==null||!im.complete||!im.naturalWidth)return;
+ const iw=im.naturalWidth,ih=im.naturalHeight;
+ ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+ for(const r of (m.c.motionRegions||[])){
+ if(![r.x,r.y,r.w,r.h].every(Number.isFinite)||r.w<=0||r.h<=0||r.x<0||r.y<0||r.x+r.w>1.00001||r.y+r.h>1.00001)continue;
+ const x=(r.x-.5)*p.w,y=(r.y-.5)*p.h,w=r.w*p.w,h=r.h*p.h,sx=r.x*iw,sy=r.y*ih,sw=r.w*iw,sh=r.h*ih;
+ ctx.save();ctx.translate(x+w/2,y+h/2);ctx.beginPath();
+ if(r.type==='roller'){ctx.ellipse(0,0,w/2,h/2,0,0,Math.PI*2);ctx.clip();ctx.scale(w/h,1);ctx.rotate(m.d*.16);ctx.drawImage(im,sx,sy,sw,sh,-h/2,-h/2,h,h)}
+ else{ctx.rect(-w/2,-h/2,w,h);ctx.clip();let shift=((m.d*.06)%1)*h;ctx.drawImage(im,sx,sy,sw,sh,-w/2,-h/2+shift,w,h);ctx.drawImage(im,sx,sy,sw,sh,-w/2,-h/2+shift-h,w,h)}
+ ctx.restore()
  }
  ctx.restore()
 }
@@ -97,14 +83,13 @@ function drawRace(r,now){
  const images=r.racers.map(m=>carImage(machineSprite(m.c))),metrics=images.map((i,index)=>spriteSize(r.racers[index].c,i.naturalWidth||25,i.naturalHeight||45)),layout=layoutRaceSprites(r,metrics);
  const focus=layout.find(p=>p.m.me)||layout[0],zoom=r.follow?Math.max(1,Math.min(4,r.zoom||3)):1;ctx.save();if(r.follow&&focus){ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-focus.x,-focus.y)}ctx.drawImage(r.background,0,0);
  for(const p of layout){let m=p.m,c=m.c,i=images[p.index];ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
- if(m.me){ctx.shadowColor='#68e5ff';ctx.shadowBlur=5;ctx.strokeStyle='#68e5ff';ctx.lineWidth=1.5;ctx.strokeRect(-p.w/2-1,-p.h/2-1,p.w+2,p.h+2);ctx.shadowBlur=0}
  if(m.out)ctx.globalAlpha=.65;
  if(i.complete&&i.naturalWidth)ctx.drawImage(i,-p.w/2,-p.h/2,p.w,p.h);else{ctx.fillStyle=c.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h)}
  ctx.restore();
- if(r.phase==='run')drawRunningParts(ctx,p,now);
+ if(r.phase==='run')drawRunningParts(ctx,p,now,i);
  // Number badge is kept on the vehicle instead of floating across adjacent lanes.
- let bx=p.x+Math.cos(p.angle)*Math.min(12,p.h*.24),by=p.y+Math.sin(p.angle)*Math.min(12,p.h*.24);
- if(r.numbers!==false){ctx.beginPath();ctx.arc(bx,by,7,0,Math.PI*2);ctx.fillStyle=m.me?'#68e5ff':'#172434';ctx.fill();ctx.strokeStyle=m.me?'#083b51':'#d6e5ee';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=m.me?'#06202c':'#fff';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(p.index+1),bx,by+.3);ctx.textBaseline='alphabetic';}
+ let bx=p.x-Math.cos(p.angle)*(Math.max(p.w,p.h)/2+9),by=p.y-Math.sin(p.angle)*(Math.max(p.w,p.h)/2+9);
+ if(r.numbers===true){ctx.beginPath();ctx.arc(bx,by,7,0,Math.PI*2);ctx.fillStyle=m.me?'#68e5ff':'#172434';ctx.fill();ctx.strokeStyle=m.me?'#083b51':'#d6e5ee';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=m.me?'#06202c':'#fff';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(p.index+1),bx,by+.3);ctx.textBaseline='alphabetic';}
  if(m.out){ctx.fillStyle='#ffd568';ctx.font='bold 10px system-ui';ctx.fillText('OUT',p.x,p.y-18)}
  }
  ctx.restore();if(r.follow){const mw=112,mh=140,mx=W-mw-8,my=8;ctx.save();ctx.fillStyle='#10202e';ctx.fillRect(mx-3,my-3,mw+6,mh+6);ctx.drawImage(r.background,mx,my,mw,mh);for(const p of layout){ctx.beginPath();ctx.arc(mx+p.x/W*mw,my+p.y/H*mh,p.m.me?4:2.5,0,Math.PI*2);ctx.fillStyle=p.m.me?'#68e5ff':'#fff';ctx.fill()}ctx.restore()}
