@@ -64,3 +64,11 @@ vm.runInContext(`
  if(raceLane(4,5)-raceLane(0,5)!==120)throw Error('lane spacing');
  console.log('30 circuit bounds and 150 five-car spacing scenarios passed');
 `,context);
+
+vm.runInContext(`
+ if(!isSoloMode('solo')||!isSoloMode('time')||isSoloMode('normal'))throw Error('solo mode');
+ let pointsBefore=data.coins,solo={laps:3,paidLaps:0,lapReward:0};
+ if(creditSoloLaps(solo,1)!==50||creditSoloLaps(solo,1)!==0||creditSoloLaps(solo,3)!==100||creditSoloLaps(solo,8)!==0)throw Error('solo rewards');
+ if(data.coins!==pointsBefore+150||solo.lapReward!==150||solo.paidLaps!==3)throw Error('solo reward accounting');
+ console.log('Solo lap rewards and duplicate payment protection passed');
+`,context);
