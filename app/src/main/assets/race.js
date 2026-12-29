@@ -44,13 +44,15 @@ function overlapSprites(a,b){
  for(let t of axes){let ra=(a.w/2+1)*Math.abs(Math.cos(t-a.rot))+(a.h/2+1)*Math.abs(Math.sin(t-a.rot)),rb=(b.w/2+1)*Math.abs(Math.cos(t-b.rot))+(b.h/2+1)*Math.abs(Math.sin(t-b.rot));if(Math.abs(dx*Math.cos(t)+dy*Math.sin(t))>=ra+rb)return false}
  return true
 }
+// Imported top-view images face down by default; built-in vector cars face up.
+function raceSpriteRotation(heading,c){return heading+(c.img||c.top||c.customImage?-Math.PI/2:Math.PI/2)+(Number(c.angle)||0)*Math.PI/180}
 function layoutRaceSprites(r,metrics){
  const placed=[];
  for(let index=0;index<r.racers.length;index++){
   const m=r.racers[index],size=metrics[index],offsets=[0,8,-8,16,-16,24,-24,36,-36,48,-48,64,-64,82,-82,100,-100];let best=null,original=null;
   // The true distance and ranking never change; only the image is shifted in tight corners.
   for(const factor of [1,.88,.75,.62]){
-   for(let offset of offsets){let p=pointAt(r.tr,m.d+offset,m.lane),candidate={...p,rot:p.angle+Math.PI/2+(Number(m.c.angle)||0)*Math.PI/180,w:size.w*factor,h:size.h*factor,index,m,offset};if(!original)original=candidate;let rx=(Math.abs(Math.cos(candidate.rot))*candidate.w+Math.abs(Math.sin(candidate.rot))*candidate.h)/2,ry=(Math.abs(Math.sin(candidate.rot))*candidate.w+Math.abs(Math.cos(candidate.rot))*candidate.h)/2;if(p.x-rx<2||p.x+rx>W-2||p.y-ry<2||p.y+ry>H-2)continue;if(!placed.some(b=>overlapSprites(candidate,b))){best=candidate;break}}
+   for(let offset of offsets){let p=pointAt(r.tr,m.d+offset,m.lane),candidate={...p,rot:raceSpriteRotation(p.angle,m.c),w:size.w*factor,h:size.h*factor,index,m,offset};if(!original)original=candidate;let rx=(Math.abs(Math.cos(candidate.rot))*candidate.w+Math.abs(Math.sin(candidate.rot))*candidate.h)/2,ry=(Math.abs(Math.sin(candidate.rot))*candidate.w+Math.abs(Math.cos(candidate.rot))*candidate.h)/2;if(p.x-rx<2||p.x+rx>W-2||p.y-ry<2||p.y+ry>H-2)continue;if(!placed.some(b=>overlapSprites(candidate,b))){best=candidate;break}}
    if(best)break
   }
   placed.push(best||original)
