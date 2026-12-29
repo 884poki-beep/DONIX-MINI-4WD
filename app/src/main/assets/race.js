@@ -33,10 +33,10 @@ function quitRace(){if(confirm(race?.mode==='solo'?'フリー走行を終了し�
 function standings(r){return [...r.racers].sort((a,b)=>a.finish!==null&&b.finish!==null?a.finish-b.finish:a.finish!==null?-1:b.finish!==null?1:b.d-a.d)}
 function toggleRaceFocus(){if(!race?.running)return;race.focus=!race.focus;$('liveRaceBox').classList.toggle('raceFocus',race.focus);$('raceFocus').textContent=race.focus?'順位を表示':'コース拡大';window.scrollTo(0,0)}
 function raceLane(i,count){return count===1?0:count===2?[-30,30][i]:count===3?[-30,0,30][i]:count===4?[-60,-30,30,60][i]:[-60,-30,0,30,60][i]}
-function spriteSize(c,w,h){
+function spriteSize(c,w,h,solo=false){
  const ratio=Math.min(1e6/Math.max(w,1),1e6/Math.max(h,1)),rw=w*ratio,rh=h*ratio,scale=Math.max(.6,Math.min(1.8,(Number(c.scale)||100)/100)),a=(Number(c.angle)||0)*Math.PI/180,cos=Math.abs(Math.cos(a)),sin=Math.abs(Math.sin(a));
  const across=rw*cos+rh*sin,along=rw*sin+rh*cos;
- const fit=Math.min(25*scale/Math.max(across,.001),47*scale/Math.max(along,.001),26/Math.max(across,.001),52/Math.max(along,.001));
+ const width=solo?29:28,length=solo?76:62;const fit=Math.min(width*scale/Math.max(across,.001),length*scale/Math.max(along,.001),29/Math.max(across,.001),(solo?82:68)/Math.max(along,.001));
  return {w:rw*fit,h:rh*fit};
 }
 function overlapSprites(a,b){
@@ -80,7 +80,7 @@ function setRaceZoom(value){if(!race)return;race.zoom=Math.max(1,Math.min(10,Num
 function bindRacePinch(cv){const pts=new Map();let base=0,z=6;const distance=()=>{let a=[...pts.values()];return a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0};cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);if(pts.size===2){base=distance();z=race.zoom||6}});cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2&&base>0)setRaceZoom(z*100*distance()/base)});for(let event of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(event,e=>{pts.delete(e.pointerId);base=0})}
 function drawRace(r,now){
  let cv=$('track');if(!cv)return;const resolution=Math.max(1,Math.min(3,(cv.clientWidth||W)*(window.devicePixelRatio||1)/W));const rw=Math.round(W*resolution),rh=Math.round(H*resolution);if(cv.width!==rw||cv.height!==rh){cv.width=rw;cv.height=rh}let ctx=cv.getContext('2d');ctx.setTransform(rw/W,0,0,rh/H,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,W,H);
- const images=r.racers.map(m=>carImage(machineSprite(m.c))),metrics=images.map((i,index)=>spriteSize(r.racers[index].c,i.naturalWidth||25,i.naturalHeight||45)),layout=layoutRaceSprites(r,metrics);
+ const images=r.racers.map(m=>carImage(machineSprite(m.c))),metrics=images.map((i,index)=>spriteSize(r.racers[index].c,i.naturalWidth||25,i.naturalHeight||45,r.racers.length===1)),layout=layoutRaceSprites(r,metrics);
  const focus=layout.find(p=>p.m.me)||layout[0],zoom=r.follow?Math.max(1,Math.min(10,r.zoom||6)):1;ctx.save();if(r.follow&&focus){ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-focus.x,-focus.y)}ctx.drawImage(r.background,0,0);
  for(const p of layout){let m=p.m,c=m.c,i=images[p.index];ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
  if(m.out)ctx.globalAlpha=.65;
