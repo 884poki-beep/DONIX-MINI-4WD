@@ -1,0 +1,28 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const elem={addEventListener(){},textContent:'',innerHTML:'',classList:{add(){},remove(){}}};
+const context=vm.createContext({document:{getElementById(){return elem},addEventListener(){}},window:{},console,setTimeout,clearTimeout});
+for(const file of ['core.js','custom.js'])vm.runInContext(fs.readFileSync('app/src/main/assets/'+file,'utf8'),context,{filename:file});
+vm.runInContext(`
+ customData();
+ if(data.partCatalog.length<15)throw Error('default catalog');
+ let c=data.cars[0],other=data.cars[1],id='stock_front';
+ data.partOwned[id]=2;
+ let before=stats(c)[3];
+ c.attachments.push({id:'a_test',partId:id,visible:true});
+ if(freeCount(id)!==1)throw Error('available stock');
+ if(stats(c)[3]<=before)throw Error('performance bonus');
+ other.attachments.push({id:'a_test2',partId:id,visible:true});
+ if(freeCount(id)!==0)throw Error('cross-machine inventory');
+ let working={attachments:[]};
+ if(freeCount(id,c.id,working)!==1)throw Error('working detach stock');
+ c.customImage='data:image/png;base64,example';
+ if(machineSprite(c)!==c.customImage)throw Error('race sprite');
+ let restored=JSON.parse(JSON.stringify(data));
+ if(restored.cars[0].attachments[0].partId!==id)throw Error('backup persistence');
+ if(slotLimit('front')!==2||slotLimit('wheel')!==4)throw Error('slot limits');
+ data=initial();customData();let coins=data.coins;
+ gacha=()=>{};save=()=>{};toast=()=>{};
+ drawGacha(10);
+ if(Object.values(data.partOwned).reduce((a,b)=>a+b,0)!==10||data.coins!==coins-1300)throw Error('gacha accounting');
+ console.log('Custom garage inventory, performance, sprite, backup and gacha checks passed');
+`,context);
