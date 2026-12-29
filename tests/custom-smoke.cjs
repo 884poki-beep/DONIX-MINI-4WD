@@ -45,3 +45,22 @@ vm.runInContext(`
  if(resetCar.img!==backupCopy.cars[0].img||resetCar.music!==backupCopy.cars[0].music||resetCar.series!=='Test series'||data.partCatalog.length!==backupCopy.partCatalog.length||data.custom[0].name!=='Test course')throw Error('registration must survive reset');
  console.log('Custom garage, gacha history, backup snapshot and independent reset checks passed');
 `,context);
+
+const raceSource=fs.readFileSync('app/src/main/assets/race.js','utf8').replace(/\binit\(\);\s*$/,'');
+vm.runInContext(raceSource,context,{filename:'race.js'});
+vm.runInContext(`
+ for(let i=0;i<30;i++){
+   let tr=course(i);
+   if(!Number.isFinite(tr.total)||tr.total<=0)throw Error('invalid course '+i);
+   for(let p of tr.pts){if(p[0]<83.9||p[0]>W-83.9||p[1]<83.9||p[1]>H-83.9)throw Error('track bounds '+i)}
+   for(let mode of [0,1,2,3,4]){
+      let racers=Array.from({length:5},(_,j)=>({c:{scale:j===2?180:100,angle:j===3?90:0},d:mode===0?-Math.floor(j/2)*22-1:tr.total*mode/5,lane:raceLane(j,5),me:j===0}));
+      let metrics=racers.map(m=>spriteSize(m.c,60,100));
+      let layout=layoutRaceSprites({tr,racers},metrics);
+      if(layout.length!==5)throw Error('missing racer '+i);
+      for(let a=0;a<layout.length;a++){let p=layout[a];if(!Number.isFinite(p.x)||p.x<0||p.x>W||p.y<0||p.y>H)throw Error('sprite outside track '+i);for(let b=0;b<a;b++)if(overlapSprites(p,layout[b]))throw Error('sprite overlap '+i+' at '+mode)}
+   }
+ }
+ if(raceLane(4,5)-raceLane(0,5)!==120)throw Error('lane spacing');
+ console.log('30 circuit bounds and 150 five-car spacing scenarios passed');
+`,context);
