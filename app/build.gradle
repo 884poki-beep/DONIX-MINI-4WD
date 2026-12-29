@@ -2,6 +2,6 @@ plugins { id 'com.android.application' }
 android {
  namespace 'jp.donix.mini4wd'
  compileSdk 35
- defaultConfig { applicationId 'jp.donix.mini4wd'; minSdk 26; targetSdk 34; versionCode 5; versionName '0.5.0' }
+ defaultConfig { applicationId 'jp.donix.mini4wd'; minSdk 26; targetSdk 34; versionCode 6; versionName '0.6.0' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
