@@ -1,5 +1,3 @@
 # DONIX MINI 4WD COLLECTION
-
-Android用のミニ四駆コレクション・レースゲーム。
-GitHub Actions の Build DONIX MINI 4WD APK でデバッグAPKを作成します。
-画像の簡易トップビュー変換は端末内処理であり、実際の未撮影部分を復元するAIではありません。
+Android用ミニ四駆コレクション・レースゲーム。真上風変換は端末内の簡易画像処理です。AI精密生成は未接続です。
+Actions で Build DONIX MINI 4WD APK を実行してください。
