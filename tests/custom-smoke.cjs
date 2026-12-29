@@ -58,11 +58,11 @@ vm.runInContext(`
       let metrics=racers.map(m=>spriteSize(m.c,60,100));
       let layout=layoutRaceSprites({tr,racers},metrics);
       if(layout.length!==5)throw Error('missing racer '+i);
-      for(let a=0;a<layout.length;a++){let p=layout[a];if(!Number.isFinite(p.x)||p.x<0||p.x>W||p.y<0||p.y>H)throw Error('sprite outside track '+i);for(let b=0;b<a;b++)if(overlapSprites(p,layout[b]))throw Error('sprite overlap '+i+' at '+mode)}
+      for(let a=0;a<layout.length;a++){let p=layout[a];if(!Number.isFinite(p.x)||p.x<0||p.x>W||p.y<0||p.y>H)throw Error('sprite outside track '+i);let expected=pointAt(tr,racers[a].d,racers[a].lane);if(Math.hypot(p.x-expected.x,p.y-expected.y)>1e-7||p.offset!==0)throw Error('unexpected sprite displacement '+i);if(p.w!==metrics[a].w||p.h!==metrics[a].h||!Number.isFinite(p.rot))throw Error('unstable sprite size or heading '+i)}
    }
  }
  if(raceLane(4,5)-raceLane(0,5)!==120)throw Error('lane spacing');
- console.log('30 circuit bounds and 150 five-car spacing scenarios passed');
+ console.log('30 circuit bounds and 150 fixed-lane sprite positioning scenarios passed');
 `,context);
 
 vm.runInContext(`
