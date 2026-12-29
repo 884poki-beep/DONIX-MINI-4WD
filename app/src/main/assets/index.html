@@ -3,4 +3,25 @@
 .carcard,[data-machine]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}.carcard img,[data-machine] img{-webkit-user-drag:none}.filterchip{font-size:12px;padding:7px 10px;border-radius:18px;max-width:100%;overflow-wrap:anywhere}.preview{transition:transform .12s;object-fit:contain}
 
 .rarity{display:inline-block;font-size:12px;border:1px solid #8296a8;padding:2px 7px;border-radius:5px}.rarity.R{color:#73c8ff;border-color:#73c8ff}.rarity.SR{color:#d8a6ff;border-color:#d8a6ff}.rarity.SSR{color:#ffda73;border-color:#ffda73}.partcard strong{white-space:normal}.garagePanel .section{margin:8px 0}.garagePanel h2{font-size:17px}.garagePanel input[type=color]{height:48px}.stageWrap{position:relative;width:100%;height:min(37vh,330px);display:flex;align-items:center;justify-content:center;border:1px solid #486079;border-radius:10px;overflow:hidden;background:repeating-conic-gradient(#192a39 0% 25%,#223447 0% 50%) 50%/20px 20px;margin-top:8px}.stageWrap canvas{height:100%;width:auto;max-width:100%;object-fit:contain;aspect-ratio:4/5;touch-action:none;user-select:none}.stageHint{position:absolute;bottom:4px;left:5px;pointer-events:none;color:#d1e9f7;font-size:10px;background:#102031d9;padding:2px 5px;border-radius:4px}.garageTray{display:flex;overflow-x:auto;gap:6px;padding:5px 0 9px;min-height:93px;scrollbar-width:thin;overscroll-behavior-x:contain}.partTile{width:79px;flex:0 0 79px;min-width:0;padding:5px;background:#152434;display:flex;flex-direction:column;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.partTile img{width:53px;height:43px;object-fit:contain;pointer-events:none;-webkit-user-drag:none}.partTile span{font-size:10px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}.partTile small{font-size:10px;color:#90b0c9}.partGhost{position:fixed;z-index:99;transform:translate(-50%,-50%);pointer-events:none;width:66px;height:66px;padding:4px;border:1px dashed #68e5ff;border-radius:8px;background:#102234bb}.partGhost img{width:100%;height:100%;object-fit:contain}.garageLayers button{font-size:12px;padding:7px}.garagePanel label{margin-top:6px}.garagePanel .note{margin-bottom:5px}.garagePanel #layerControls .panel{padding:9px}.garagePanel .stat input[type=number]{flex:1}.garagePanel button:disabled{opacity:.5}.partcard .note{margin-bottom:4px}
-</style></head><body><div class="splash"><div><div class="brand">DON<b>IX</b></div><div class="sub">MINI 4WD COLLECTION</div></div></div><main class="wrap"><header><div><div class="brand">DON<b>IX</b></div><div class="sub">MINI 4WD COLLECTION · V0.5</div></div><div class="wallet">◈ <b id="coins">0</b> P</div></header><div id="main"></div></main><nav class="nav" id="nav"></nav><div id="modal" class="dialog hidden"></div><div id="toast" class="toast hidden"></div><input id="backupIn" type="file" accept=".json,application/json" class="hidden"><script src="core.js"></script><script src="custom.js"></script><script src="race.js"></script></body></html>
+
+/* Live race: give the full track priority over the header and panel chrome. */
+.wrap:has(#track){padding:6px 4px 92px;max-width:740px}
+.wrap:has(#track)>header{display:none}
+.raceHeading{padding:4px 6px;margin:0;flex-wrap:nowrap;gap:5px}
+.raceHeading h2{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.raceHeading>div:first-child{min-width:0;flex:1}
+.raceHeading>div.row{flex-wrap:nowrap;flex-shrink:0;gap:4px}
+.raceHeading button{padding:7px 9px;font-size:11px;white-space:nowrap}
+#liveRaceBox{margin:5px 0 0;padding:3px;border:0;background:transparent}
+#track{width:100%;height:auto;aspect-ratio:4/5;max-height:none;display:block;object-fit:contain;border-radius:8px;background:#193630}
+#liveRaceBox .hud{gap:4px;margin:5px 3px}
+#liveRaceBox .hud div{padding:4px 3px}
+#liveRaceBox .hud strong{font-size:18px}
+#liveRaceBox>.row{padding:0 5px}
+#rankings{margin:0 4px}
+#rankings .rankrow{padding:3px 2px;grid-template-columns:18px 34px 1fr auto;gap:5px}
+#rankings .rankrow img{width:34px;height:25px}
+#liveRaceBox.raceFocus #rankings{display:none}
+#liveRaceBox.raceFocus #track{width:100%;max-height:calc(100dvh - 164px);height:auto;object-fit:contain}
+@media(orientation:landscape){.wrap:has(#track){max-width:none}.wrap:has(#track) #liveRaceBox{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:7px}.wrap:has(#track) #track{grid-row:1/5;max-height:calc(100dvh - 100px);width:100%;height:auto;object-fit:contain}.wrap:has(#track) #liveRaceBox.raceFocus{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+</style></head><body><div class="splash"><div><div class="brand">DON<b>IX</b></div><div class="sub">MINI 4WD COLLECTION</div></div></div><main class="wrap"><header><div><div class="brand">DON<b>IX</b></div><div class="sub">MINI 4WD COLLECTION · V0.6</div></div><div class="wallet">◈ <b id="coins">0</b> P</div></header><div id="main"></div></main><nav class="nav" id="nav"></nav><div id="modal" class="dialog hidden"></div><div id="toast" class="toast hidden"></div><input id="backupIn" type="file" accept=".json,application/json" class="hidden"><script src="core.js"></script><script src="custom.js"></script><script src="race.js"></script></body></html>
