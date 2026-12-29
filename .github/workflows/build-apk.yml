@@ -31,6 +31,8 @@ jobs:
         run: |
           node --check app/src/main/assets/core.js
           node --check app/src/main/assets/race.js
+          node --check app/src/main/assets/custom.js
+          node tests/custom-smoke.cjs
       - name: Build release APK
         run: gradle :app:assembleRelease
       - name: Sign and verify release APK
