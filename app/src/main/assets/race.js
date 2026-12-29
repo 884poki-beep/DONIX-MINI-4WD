@@ -62,17 +62,13 @@ function overlapSprites(a,b){
 // Imported top-view images face down by default; built-in vector cars face up.
 function raceSpriteRotation(heading,c){return heading+(c.img||c.top||c.customImage?-Math.PI/2:Math.PI/2)+(Number(c.angle)||0)*Math.PI/180}
 function layoutRaceSprites(r,metrics){
- const placed=[];
- for(let index=0;index<r.racers.length;index++){
-  const m=r.racers[index],size=metrics[index],offsets=[0,8,-8,16,-16,24,-24,36,-36,48,-48,64,-64,82,-82,100,-100];let best=null,original=null;
-  // The true distance and ranking never change; only the image is shifted in tight corners.
-  for(const factor of [1,.88,.75,.62]){
-   for(let offset of offsets){let p=pointAt(r.tr,m.d+offset,m.lane),candidate={...p,rot:raceSpriteRotation(p.angle,m.c),w:size.w*factor,h:size.h*factor,index,m,offset};if(!original)original=candidate;let rx=(Math.abs(Math.cos(candidate.rot))*candidate.w+Math.abs(Math.sin(candidate.rot))*candidate.h)/2,ry=(Math.abs(Math.sin(candidate.rot))*candidate.w+Math.abs(Math.cos(candidate.rot))*candidate.h)/2;if(p.x-rx<2||p.x+rx>W-2||p.y-ry<2||p.y+ry>H-2)continue;if(!placed.some(b=>overlapSprites(candidate,b))){best=candidate;break}}
-   if(best)break
-  }
-  placed.push(best||original)
- }
- return placed
+ return r.racers.map((m,index)=>{
+ const size=metrics[index],p=pointAt(r.tr,m.d,m.lane);
+ const before=pointAt(r.tr,m.d-8,m.lane),after=pointAt(r.tr,m.d+8,m.lane);
+ const dx=after.x-before.x,dy=after.y-before.y;
+ const heading=Math.hypot(dx,dy)>.01?Math.atan2(dy,dx):p.angle;
+ return {...p,angle:heading,rot:raceSpriteRotation(heading,m.c),w:size.w,h:size.h,index,m,offset:0};
+ });
 }
 function isSoloMode(mode){return mode==='time'||mode==='solo'}
 function creditSoloLaps(r,lap){const target=Math.max(0,Math.min(r.laps,Math.floor(lap))),delta=Math.max(0,target-(r.paidLaps||0));if(!delta)return 0;r.paidLaps=target;const amount=delta*50;r.lapReward=(r.lapReward||0)+amount;data.coins+=amount;save();beep(880,.10);return amount}
