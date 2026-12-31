@@ -119,16 +119,16 @@ function spatialTrack(tr){
 function drawSpatialRace(ctx,r,layout,images,focus,view){
  const mesh=spatialTrack(r.tr),follow=r.follow&&focus,center=follow?[focus.x,focus.y]:[W/2,H/2],yaw=(r.orbit||0)*Math.PI/180,tilt=Math.max(15,Math.min(75,r.tilt??45))*Math.PI/180,zoom=follow?Math.min(10,r.zoom||6):.85,cs=Math.cos(yaw),sn=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt),distance=1200;
  function project(v){let x=v[0]-center[0],y=v[1]-center[1],u=x*cs-y*sn,q=x*sn+y*cs,z=v[2],depth=q*st+z*ct,k=distance/Math.max(250,distance-depth);return [W/2+u*zoom*k,H/2+(q*ct-z*st)*zoom*k,depth]}
- const queue=[];function face(v,c){let p=v.map(project);queue.push({p,c,d:p.reduce((a,b)=>a+b[2],0)/p.length})}
+ const queue=[];let layer=0;function face(v,c){let p=v.map(project);queue.push({p,c,layer,d:p.reduce((a,b)=>a+b[2],0)/p.length})}
  ctx.fillStyle='#53684a';ctx.fillRect(0,0,W,H);
  for(let f of mesh.faces)face(f.v,f.c);
- for(let p of layout){let z=mesh.height(p.m.d),co=Math.cos(p.rot),si=Math.sin(p.rot),v=(x,y,h)=>[p.x+x*co-y*si,p.y+x*si+y*co,z+h],w=p.w/2,h=p.h/2;
+ for(let p of [...layout].sort((a,b)=>project([a.x,a.y,0])[2]-project([b.x,b.y,0])[2])){layer+=2;let z=mesh.height(p.m.d),co=Math.cos(p.rot),si=Math.sin(p.rot),v=(x,y,h)=>[p.x+x*co-y*si,p.y+x*si+y*co,z+h],w=p.w/2,h=p.h/2;
  face([v(-w,-h,1),v(w,-h,1),v(w,h,1),v(-w,h,1)],'#24302a');
  for(let side of [-1,1]){face([v(side*w,-h,1),v(side*w,h,1),v(side*w,h,6),v(side*w,-h,6)],'#20252b');for(let end of [-1,1]){let y=end*h*.65;face([v(side*w,y-4,1),v(side*w,y+4,1),v(side*w,y+4,7),v(side*w,y-4,7)],'#11151a')}}
- let im=images[p.index],b=raceImageBounds(im)||{x:0,y:0,w:1,h:1},corners=[v(-w,-h,7),v(w,-h,7),v(w,h,7),v(-w,h,7)].map(project);queue.push({p:corners,d:corners.reduce((a,b)=>a+b[2],0)/4,im,b,c:p.m.c.color||'#ddd'});
+ let im=images[p.index],b=raceImageBounds(im)||{x:0,y:0,w:1,h:1},corners=[v(-w,-h,7),v(w,-h,7),v(w,h,7),v(-w,h,7)].map(project);queue.push({p:corners,layer:layer+1,d:corners.reduce((a,b)=>a+b[2],0)/4,im,b,c:p.m.c.color||'#ddd'});
  }
- queue.sort((a,b)=>a.d-b.d);
- for(let f of queue){let p=f.p;ctx.save();ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();if(f.im&&f.im.complete&&f.im.naturalWidth){ctx.clip();let a=p[0],b=p[1],d=p[3];ctx.transform(b[0]-a[0],b[1]-a[1],d[0]-a[0],d[1]-a[1],a[0],a[1]);let t=f.b;ctx.drawImage(f.im,t.x*f.im.naturalWidth,t.y*f.im.naturalHeight,t.w*f.im.naturalWidth,t.h*f.im.naturalHeight,0,0,1,1)}else{ctx.fillStyle=f.c;ctx.fill()}ctx.restore()}
+ queue.sort((a,b)=>a.layer-b.layer||a.d-b.d);
+ for(let f of queue){let p=f.p;ctx.save();ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();if(f.im&&f.im.complete&&f.im.naturalWidth){let a=p[0],b=p[1],d=p[3];ctx.transform(b[0]-a[0],b[1]-a[1],d[0]-a[0],d[1]-a[1],a[0],a[1]);let t=f.b;ctx.drawImage(f.im,t.x*f.im.naturalWidth,t.y*f.im.naturalHeight,t.w*f.im.naturalWidth,t.h*f.im.naturalHeight,0,0,1,1)}else{ctx.fillStyle=f.c;ctx.fill()}ctx.restore()}
 }
 
 function drawRace(r,now){
